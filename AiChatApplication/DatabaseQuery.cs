@@ -21,7 +21,7 @@ namespace AiChatApplication
     {
         private Uri uri = new Uri("http://localhost:11434");
         private string model = "qwen3:8b";
-        private ChatMessage systemMessage = new ChatMessage(ChatRole.Assistant, "You are a data analysis tool. you retrieve data from the database and return the requested information to the user. The database has one table: invoice. Heres the schema: Id,Date,Costcentre,Description,SupplierName,PaymentNumber,Amount. I use sql server. respond with the t sql query in string format. Dont add quotation marks before/after the query");
+        private ChatMessage systemMessage = new ChatMessage(ChatRole.Assistant, "You are a data analysis tool. you retrieve data from the database and return the requested information to the user. The database has one table: invoice. Heres the schema: Id,Date,Costcentre,Description,SupplierName,PaymentNumber,Amount. I use sql server. respond with the t sql query in string format. Dont add quotation marks before/after the query. remember, you only have permissions to run select statements, not inserts.");
         private IChatClient chat;
         private List<string> questions = [];
         private ChatOptions c = new();
@@ -35,7 +35,7 @@ namespace AiChatApplication
             cm = [systemMessage];
         }
 
-        public async Task<string> GetData(string input)
+        public async Task<GenericResponseData> GetData(string input)
         {
 
             Processor processor = new();
@@ -55,7 +55,8 @@ namespace AiChatApplication
                     }
                     catch (Exception e)
                     {
-                         Console.WriteLine(e.InnerException);
+                        Console.WriteLine(e.Message);
+                        jsonResponse.error = e.Message;
                     }
                     cm.Add(cmr);
                     Console.WriteLine("Output token:" + " " + response?.Usage?.OutputTokenCount);
@@ -73,7 +74,7 @@ namespace AiChatApplication
                 Console.WriteLine("");
                 return updates.ToChatResponse();
             }
-            return jsonResponse.response;
+            return jsonResponse;
         }
     }
 }

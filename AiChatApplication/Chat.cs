@@ -21,7 +21,7 @@ namespace AiChatApplication
     {
         private Uri uri = new Uri("http://localhost:11434");
         private string model = "qwen3:8b";
-        private ChatMessage systemMessage = new ChatMessage(ChatRole.Assistant, "You are a data analysis tool. you make sense of the data retrieved from the database to help answer the question that the user asked.");
+        private ChatMessage systemMessage = new ChatMessage(ChatRole.Assistant, "You are a data analysis tool. you make sense of the data retrieved from the database to help answer the question that the user asked.The model its retrieving the data from only has permissions to run select statements, not inserts / updates.");
         private IChatClient chat;
         private List<string> questions = [];
         private ChatOptions c = new();
@@ -37,7 +37,6 @@ namespace AiChatApplication
 
         public async Task StartChat()
         {
-
             string input = "";
             Processor processor = new();
             Invoice invoice = new();
@@ -48,25 +47,31 @@ namespace AiChatApplication
                 if (input.Trim().Length > 0 && input.ToLower().Trim() != "end")
                 {
                     DatabaseQuery databaseQuery = new();
-                    Task<string> data = databaseQuery.GetData(input);
+                    Task<GenericResponseData> data = databaseQuery.GetData(input);
                     questions.Add(input);
                     ChatMessage cmi = new ChatMessage(ChatRole.User, input);
                     cm.Add(cmi);
                     var question = questions[questions.Count - 1];
-                    cmi = new ChatMessage(ChatRole.User, await data);
-                    questions.Add(await data);
-                    question = questions[questions.Count - 1];
-                    cm.Add(cmi);
-                    Console.WriteLine($"You: {question}");
+                    if(string.IsNullOrEmpty(data.Result.error))
+                    {                        
+                        cmi = new ChatMessage(ChatRole.User, data.Result.response);
+                        questions.Add(data.Result.response);
+                        question = questions[questions.Count - 1];
+                        cm.Add(cmi);
 
-                    ChatResponse response = await AskAsync(cm, c);
+                        ChatResponse response = await AskAsync(cm, c);
 
 
-                    ChatMessage cmr = new ChatMessage(ChatRole.Assistant, response.Text);
-                    response = await AskAsync(cm, c);
-                    cm.Add(cmr);
-                    Console.WriteLine("Output token:" + " " + response.Usage.OutputTokenCount);
-                    Console.WriteLine("finish reason:" + " " + response.FinishReason);
+                        ChatMessage cmr = new ChatMessage(ChatRole.Assistant, response.Text);
+                        response = await AskAsync(cm, c);
+                        cm.Add(cmr);
+                        Console.WriteLine("Output token:" + " " + response.Usage.OutputTokenCount);
+                        Console.WriteLine("finish reason:" + " " + response.FinishReason);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Error");
+                    }
                 }
             }
             async Task<ChatResponse> AskAsync(IEnumerable<ChatMessage> convo, ChatOptions chatoptions)

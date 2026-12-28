@@ -11,7 +11,7 @@ namespace AiChatApplication
 {
     public class Processor
     {
-        DatabaseConnectivity _db = new ("Data Source=ABDI\\SQLEXPRESS01;Initial Catalog = GovSpend; Integrated Security = True; Persist Security Info=False;TrustServerCertificate=True;");
+        DatabaseConnectivity _db = new ("Data Source=ABDI\\SQLEXPRESS01; Initial Catalog = GovSpend;User Id =AIAPPLICATION;Password =abdirahman123; Integrated Security = false; Persist Security Info=False;TrustServerCertificate=True;");
         
         public GenericResponseNoData InsertProcurementRequest(Invoice i)
         {

@@ -1,7 +1,9 @@
 ﻿using AiChatApplication.Database;
 using AiChatApplication.Model;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Text;
 using static AiChatApplication.Model.Model;
 
@@ -29,6 +31,27 @@ namespace AiChatApplication
                 _db.ExecuteRawSQLNoReturn($"insert into invoice (Date,CostCentre,Description,SupplierName,PaymentNumber,Amount) values ('{$"{i.Date.Year.ToString()}-{i.Date.Month.ToString()}-{i.Date.Day.ToString()} 00:00:00"}','{i.CostCentre}','{i.Description}','{i.SupplierName}',{i.PaymentNumber},{i.Amount})");
             }
             return genericResponseNoData;
+        }
+
+        public string GetProcurementData(string query)
+        {
+            DataTable response = _db.ExecuteRawSQLAsDataTable(query);
+            List<Invoice> Invoices = new List<Invoice>();
+            string resString;
+            foreach(DataRow rows in response.Rows)
+            {
+                Invoice invoice = new();
+                invoice.Id = rows.Field<int>("Id")!;
+                invoice.Date = rows.Field<DateTime>("Date")!;
+                invoice.CostCentre = rows.Field<string>("Description")!;
+                invoice.SupplierName = rows.Field<string>("SupplierName")!;
+                invoice.PaymentNumber = rows.Field<Int64>("PaymentNumber")!;
+                invoice.Amount = rows.Field<decimal>("Amount");
+
+                Invoices.Add(invoice);
+            }
+            resString = JsonConvert.SerializeObject(Invoices);
+            return resString;
         }
     }
 }

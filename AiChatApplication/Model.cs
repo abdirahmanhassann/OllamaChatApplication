@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 
 namespace AiChatApplication.Model
 {
@@ -12,7 +13,7 @@ namespace AiChatApplication.Model
 			public string CostCentre;
 			public string Description;
 			public string SupplierName;
-			public int PaymentNumber;
+			public double PaymentNumber;
 			public decimal Amount;
 
 		}
@@ -20,6 +21,11 @@ namespace AiChatApplication.Model
 		{
 			public string? error;
 		}
-	}
+        public class GenericResponseData
+        {
+            public string? error;
+			public string response;
+        }
+    }
 
 }

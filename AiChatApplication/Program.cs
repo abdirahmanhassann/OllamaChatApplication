@@ -7,5 +7,8 @@ var builder = Host.CreateApplicationBuilder();
 
 builder.Logging.AddFilter("Microsoft.Extensions.AI", LogLevel.Debug);
 
- Chat chat = new();
- await chat.StartChat();
+//Chat chat = new();
+//await chat.StartChat();
+
+EmbeddingClass embeddingClass = new();
+await embeddingClass.EmbeddingClassMethod();

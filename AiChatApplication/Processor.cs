@@ -53,5 +53,16 @@ namespace AiChatApplication
             resString = JsonConvert.SerializeObject(Invoices);
             return resString;
         }
+
+        public string[] GetSuppliers()
+        {
+            DataTable suppliersDT = _db.ExecuteStoredProcedureAsDataTable("GetSuppliers",null);
+            List<string> suppliers = [];
+            foreach(DataRow i in suppliersDT.Rows)
+            {
+                suppliers.Add(i.Field<string>("SupplierName")!);
+            }
+            return suppliers.ToArray();
+        }
     }
 }

@@ -58,9 +58,13 @@ namespace AiChatApplication
         {
             DataTable suppliersDT = _db.ExecuteStoredProcedureAsDataTable("GetSuppliers",null);
             List<string> suppliers = [];
-            foreach(DataRow i in suppliersDT.Rows)
+            foreach (DataRow i in suppliersDT.Rows)
             {
-                suppliers.Add(i.Field<string>("SupplierName")!);
+                string supplierName = i.Field<string>("SupplierName")!;
+                if (!string.IsNullOrEmpty(supplierName))
+                {
+                    suppliers.Add(supplierName);
+                }
             }
             return suppliers.ToArray();
         }
